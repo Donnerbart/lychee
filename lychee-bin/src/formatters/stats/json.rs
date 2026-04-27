@@ -111,6 +111,7 @@ mod tests {
       "successful_requests": 3,
       "success_rate": 0.6,
       "rate_limited": 1,
+      "redirects": 0,
       "client_errors": 0,
       "server_errors": 1,
       "median_request_time_ms": null,

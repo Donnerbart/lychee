@@ -40,10 +40,11 @@ impl Display for CompactHostStats {
             color!(
                 f,
                 NORMAL,
-                "{:<width$} │ {:>6} reqs │ {:>6.1}% success │ {:>8} median │ {:>6.1}% cached",
+                "{:<width$} │ {:>6} reqs │ {:>6.1}% success │ {:>6} redirects │ {:>8} median │ {:>6.1}% cached",
                 hostname,
                 stats.total_requests,
                 stats.success_rate() * 100.0,
+                stats.redirects,
                 median_time,
                 cache_hit_rate,
                 width = hostname_width

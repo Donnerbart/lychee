@@ -32,6 +32,9 @@ impl Display for DetailedHostStats {
                     stats.rate_limited
                 )?;
             }
+            if stats.redirects > 0 {
+                writeln!(f, "  Redirects (3xx): {}", stats.redirects)?;
+            }
             if stats.client_errors > 0 {
                 writeln!(f, "  Client errors (4xx): {}", stats.client_errors)?;
             }

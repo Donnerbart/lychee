@@ -34,6 +34,8 @@ pub struct HostStats {
     pub successful_requests: u64,
     /// Number of requests that received rate limit responses (429)
     pub rate_limited: u64,
+    /// Number of redirect responses (3xx)
+    pub redirects: u64,
     /// Number of server error responses (5xx)
     pub server_errors: u64,
     /// Number of client error responses (4xx, excluding 429)
@@ -69,6 +71,9 @@ impl HostStats {
             429 => {
                 self.rate_limited += 1;
                 self.last_rate_limit = Some(Instant::now());
+            }
+            300..=399 => {
+                self.redirects += 1;
             }
             400..=499 => {
                 self.client_errors += 1;
@@ -209,11 +214,12 @@ impl Serialize for HostStats {
     {
         let median_request_time_ms = self.median_request_time().map(|d| d.as_millis());
 
-        let mut s = serializer.serialize_struct("HostStats", 11)?;
+        let mut s = serializer.serialize_struct("HostStats", 12)?;
         s.serialize_field("total_requests", &self.total_requests)?;
         s.serialize_field("successful_requests", &self.successful_requests)?;
         s.serialize_field("success_rate", &self.success_rate())?;
         s.serialize_field("rate_limited", &self.rate_limited)?;
+        s.serialize_field("redirects", &self.redirects)?;
         s.serialize_field("client_errors", &self.client_errors)?;
         s.serialize_field("server_errors", &self.server_errors)?;
         s.serialize_field("median_request_time_ms", &median_request_time_ms)?;
@@ -278,10 +284,18 @@ mod tests {
         assert_eq!(stats.total_requests, 3);
         assert_eq!(stats.server_errors, 1);
 
+        // Record redirect responses
+        stats.record_response(301, Duration::from_millis(80));
+        stats.record_response(302, Duration::from_millis(90));
+        assert_eq!(stats.total_requests, 5);
+        assert_eq!(stats.redirects, 2);
+        assert_eq!(stats.status_codes.get(&301), Some(&1));
+        assert_eq!(stats.status_codes.get(&302), Some(&1));
+
         // Check median request time
         assert_eq!(
             stats.median_request_time(),
-            Some(Duration::from_millis(150))
+            Some(Duration::from_millis(100))
         );
     }
 

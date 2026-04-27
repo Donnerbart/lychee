@@ -221,6 +221,12 @@ impl WebsiteChecker {
         let status = self.handle_insecure_url(uri, &default_chain, status).await;
 
         let redirects = self.redirect_history.resolve(&uri.url);
+        if let Some(redirects) = &redirects
+            && let Some(host) = uri.url.host_str()
+        {
+            #[allow(clippy::cast_possible_truncation)]
+            self.host_pool.record_redirects(host, redirects.count() as u64);
+        }
         (status, redirects)
     }
 

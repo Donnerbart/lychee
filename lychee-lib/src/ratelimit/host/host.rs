@@ -347,6 +347,15 @@ impl Host {
         self.record_cache_hit();
     }
 
+    /// Record that `count` redirect hops were followed for a request to this host.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the statistics mutex is poisoned
+    pub(crate) fn record_redirects(&self, count: u64) {
+        self.stats.lock().unwrap().redirects += count;
+    }
+
     /// Get the current cache size (number of cached entries)
     pub fn cache_size(&self) -> usize {
         self.cache.len()

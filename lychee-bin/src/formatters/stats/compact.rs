@@ -186,7 +186,7 @@ https://original.dev/ --> https://suggestion.dev/
 
 📊 Per-host Statistics
 ────────────────────────────────────────────────────────────
-example.com   │      5 reqs │   60.0% success │      N/A median │   20.0% cached
+example.com   │      5 reqs │   60.0% success │      0 redirects │      N/A median │   20.0% cached
 "
         );
     }

@@ -122,6 +122,16 @@ impl HostPool {
             .clone()
     }
 
+    /// Record `count` followed redirect hops against the given hostname's stats.
+    /// Creates the host bucket if it doesn't exist yet.
+    pub(crate) fn record_redirects(&self, hostname: &str, count: u64) {
+        if count == 0 {
+            return;
+        }
+        let host_key = HostKey::from(hostname);
+        self.get_or_create_host(host_key).record_redirects(count);
+    }
+
     /// Returns statistics for the host if it exists, otherwise returns empty stats.
     /// This provides consistent behavior whether or not requests have been made to that host yet.
     #[must_use]
